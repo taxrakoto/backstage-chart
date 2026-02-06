@@ -9,7 +9,7 @@
 ### Key Files
 - `envs/prod/backstage-prod-values.yml` – Helm values: registry secret, env vars, app-config/secret wiring, Gateway API route, PGO/Longhorn storage, resources, and image/tag.
 - `envs/prod/app-config.production.yaml` – Backstage runtime config (base URL, backend, Postgres connection envs, GitLab auth provider, catalog integrations/providers).
-- `envs/prod/bootstrap-admin.yaml` – Bootstrap entities for the admin group and user (`taxrakoto`).
+- `envs/prod/bootstrap-admin.yaml` – Bootstrap entities for the admin group and user
 
 ### Auth & Integrations
 - GitLab is the configured auth provider with OAuth credentials coming from AWS Secrets Manager (`GITLAB_CLIENT_ID`, `GITLAB_SECRET_OAUTH`); catalog provider pulls from GitLab with token `GITLAB_TOKEN`.
