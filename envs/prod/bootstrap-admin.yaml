@@ -12,12 +12,12 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: User
 metadata:
-  name: taxrakoto
+  name: gitlab-username
   description: Bootstrap admin user
 spec:
   profile:
-    displayName: taxrakoto
+    displayName: user
   memberOf:
     - admin
 
-#make sure to exact username matching your gitlab account
+

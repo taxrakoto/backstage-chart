@@ -58,10 +58,10 @@ catalog:
       target: /app/bootstrap-admin.yaml
   providers:
     gitlab:
-      UGD:
+      MyORG:
         host: gitlab.com
         orgEnabled: true
-        group: ugd-mg # Required for gitlab.com when `orgEnabled: true`. Optional for self managed. Must not end with slash. Accepts only this group and groups under the provided path (which will be stripped)
+        group: my-org # Required for gitlab.com when `orgEnabled: true`. Optional for self managed. Must not end with slash. Accepts only this group and groups under the provided path (which will be stripped)
         allowInherited: true
         relations: # Optional
           - INHERITED # Optional. Members of any ancestor groups will also be considered members of the current group.

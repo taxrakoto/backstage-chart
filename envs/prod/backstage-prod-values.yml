@@ -30,20 +30,20 @@ bootstrapAdmin:
 
 secretEnv:  # External Secrets Operator mapping
   secretStoreRef:
-    name: aws-ss
+    name: aws-ss  # replace with your secret store
     kind: SecretStore
   data:
     - name: GITLAB_SECRET_OAUTH
       remoteRef:
-        key: prod/backstage/gitlab
+        key: gitlab-oauth
         property: GITLAB_SECRET_OAUTH
     - name: GITLAB_CLIENT_ID
       remoteRef:
-        key: prod/backstage/gitlab
+        key: gitlab-client-id
         property: GITLAB_CLIENT_ID
     - name: GITLAB_TOKEN
       remoteRef:
-        key: prod/backstage/gitlab
+        key: gitlab-token
         property: GITLAB_TOKEN
 
 
@@ -60,12 +60,12 @@ resourcesLimit:
 
 #container
 image:
-  repository: registry.gitlab.com/my-org/backstage/backstage
+  repository: registry.gitlab.com/my-org/backstage/backstage  # replace with your own container image 
   tag: prod
   pullPolicy: IfNotPresent
 
 customCommand:
-  enabled: false
+  enabled: false   # enable this when you want to add your own command to start backstage 
   command:
     - node
     - "packages/backend"
@@ -94,7 +94,7 @@ volumes:
       accessModes: [ReadWriteOnce]
       readOnly: false
 
-
+# this is optional, I used the pgo crunchy as my database operator 
 postgres:
   enabled: true
   version: 17
