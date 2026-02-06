@@ -1,0 +1,11 @@
+{{- if and .Values.appConfig .Values.appConfig.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-app-config
+  labels:
+    app: {{ .Release.Name }}
+data:
+  app-config.yaml: |-
+{{- (.Files.Get .Values.appConfig.file) | nindent 4 }}
+{{- end }}

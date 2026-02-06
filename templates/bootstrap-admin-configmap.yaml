@@ -1,0 +1,12 @@
+{{- $bootstrap := .Values.bootstrapAdmin }}
+{{- if and $bootstrap $bootstrap.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-bootstrap-admin
+  labels:
+    app: {{ .Release.Name }}
+data:
+  bootstrap-admin.yaml: |-
+{{- (.Files.Get $bootstrap.file) | nindent 4 }}
+{{- end }}

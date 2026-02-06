@@ -1,0 +1,112 @@
+# private registry access secret
+registrySecret: my-reg-secret
+
+# .env that will be inserted into a configmap data
+env:
+  BASE_URL: https://my-backstage.com
+  BACKEND_LISTEN: '0.0.0.0:7007'
+  NODE_OPTIONS: "--dns-result-order=ipv4first"
+
+db_env:  # possible keyref values: user, password, uri, jdbc_uri, host, port, dbname
+  - name: POSTGRES_USER
+    keyref: user
+  - name: POSTGRES_HOST
+    keyref: host
+  - name: POSTGRES_PORT 
+    keyref: port
+  - name: POSTGRES_PASSWORD 
+    keyref: password
+
+# Backstage app-config.yaml managed as ConfigMap
+appConfig:
+  enabled: true
+  file: envs/prod/app-config.production.yaml   # path relative to chart root
+  mountPath: /app/app-config.production.yaml
+
+bootstrapAdmin:
+  enabled: true
+  file: envs/prod/bootstrap-admin.yaml   # path relative to chart root
+  mountPath: /app/bootstrap-admin.yaml
+
+secretEnv:  # External Secrets Operator mapping
+  secretStoreRef:
+    name: aws-ss
+    kind: SecretStore
+  data:
+    - name: GITLAB_SECRET_OAUTH
+      remoteRef:
+        key: prod/backstage/gitlab
+        property: GITLAB_SECRET_OAUTH
+    - name: GITLAB_CLIENT_ID
+      remoteRef:
+        key: prod/backstage/gitlab
+        property: GITLAB_CLIENT_ID
+    - name: GITLAB_TOKEN
+      remoteRef:
+        key: prod/backstage/gitlab
+        property: GITLAB_TOKEN
+
+
+#deployment
+replicaCount: 1
+
+#resources utilisation
+resourcesLimit:
+  enabled: true 
+  cpurequest: "100m"
+  cpulimit: "1"
+  memrequest: "128Mi"
+  memlimit: "1Gi"
+
+#container
+image:
+  repository: registry.gitlab.com/my-org/backstage/backstage
+  tag: prod
+  pullPolicy: IfNotPresent
+
+customCommand:
+  enabled: false
+  command:
+    - node
+    - "packages/backend"
+    - "--config"
+    - "app-config.production.yaml"
+
+#ports
+containerPort: 7007
+servicePort: 8080
+
+domain: my-backstage.com
+
+httproute:
+  enabled: true
+  pathType: PathPrefix
+  path: /
+
+
+
+volumes:
+  enabled: false
+  mounts:
+    - name: app-config 
+      mountPath: /app/config
+      size: 500Mi
+      accessModes: [ReadWriteOnce]
+      readOnly: false
+
+
+postgres:
+  enabled: true
+  version: 17
+  name: ""  # Leave blank; cluster name will default to Release.Name
+  database: backstage
+  username: admin
+  options: "SUPERUSER"  # PostgreSQL options (e.g. CREATEDB, CREATEROLE)
+  storage:
+    size: 2Gi
+    storageClass: longhorn
+    limit: 5Gi
+  backup:
+    enabled: false
+    size: 500Mi
+    storageClass: longhorn

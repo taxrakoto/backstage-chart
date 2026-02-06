@@ -1,0 +1,76 @@
+app:
+  # Should be the same as backend.baseUrl when using the `app-backend` plugin.
+  title: My Internal Developer Platform
+  baseUrl: ${BASE_URL}
+
+organization:
+  name: My org
+
+backend:
+  # Note that the baseUrl should be the URL that the browser and other clients
+  # should use when communicating with the backend, i.e. it needs to be
+  # reachable not just from within the backend host, but from all of your
+  # callers. When its value is "http://localhost:7007", it's strictly private
+  # and can't be reached by others.
+  baseUrl: ${BASE_URL}
+  # The listener can also be expressed as a single <host>:<port> string. In this case we bind to
+  # all interfaces, the most permissive setting. The right value depends on your specific deployment.
+  #listen: '0.0.0.0:7007'
+  listen: ${BACKEND_LISTEN}
+
+  # config options: https://node-postgres.com/apis/client
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      # https://node-postgres.com/features/ssl
+      # you can set the sslmode configuration option via the `PGSSLMODE` environment variable
+      # see https://www.postgresql.org/docs/current/libpq-ssl.html Table 33.1. SSL Mode Descriptions (e.g. require)
+      ssl:
+        rejectUnauthorized: false
+
+auth:
+  environment: production
+  providers:
+    gitlab:
+      production:
+        clientId: ${GITLAB_CLIENT_ID}
+        clientSecret: ${GITLAB_SECRET_OAUTH}
+        signIn:
+          resolvers:
+            - resolver: usernameMatchingUserEntityName
+
+        
+integrations:
+  gitlab:
+    - host: gitlab.com
+      token: ${GITLAB_TOKEN}
+
+
+catalog:
+  rules:
+    - allow: [Component, System, API, Resource, Location, User, Group]
+  locations:
+    - type: file
+      target: /app/bootstrap-admin.yaml
+  providers:
+    gitlab:
+      UGD:
+        host: gitlab.com
+        orgEnabled: true
+        group: ugd-mg # Required for gitlab.com when `orgEnabled: true`. Optional for self managed. Must not end with slash. Accepts only this group and groups under the provided path (which will be stripped)
+        allowInherited: true
+        relations: # Optional
+          - INHERITED # Optional. Members of any ancestor groups will also be considered members of the current group.
+          - DESCENDANTS # Optional. Members of any descendant groups will also be considered members of the current group.
+          - SHARED_FROM_GROUPS # Optional. Members of any invited groups will also be considered members of the current group.
+        userNamespace: default 
+        groupNamespace: default
+        schedule: # Same options as in SchedulerServiceTaskScheduleDefinition. Optional for the Legacy Backend System.
+          # supports cron, ISO duration, "human duration" as used in code
+          frequency: { minutes: 15 }
+          # supports ISO duration, "human duration" as used in code
+          timeout: { minutes: 10 }

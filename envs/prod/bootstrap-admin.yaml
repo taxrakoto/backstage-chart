@@ -1,0 +1,23 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: admin
+  description: Bootstrap admin group
+spec:
+  type: team
+  profile:
+    displayName: Admins
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: taxrakoto
+  description: Bootstrap admin user
+spec:
+  profile:
+    displayName: taxrakoto
+  memberOf:
+    - admin
+
+#make sure to exact username matching your gitlab account
